@@ -15,7 +15,7 @@ spec:
   strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
   template:
     metadata:
-      labels: { app: control-plane, flowforge.io/tier: backend }
+      labels: { app: control-plane, pointsman.io/tier: backend }
       annotations: { prometheus.io/scrape: "true", prometheus.io/path: /actuator/prometheus, prometheus.io/port: "8080" }
     spec:
       automountServiceAccountToken: false
@@ -26,12 +26,12 @@ spec:
         - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: control-plane } } }
       containers:
         - name: control-plane
-          image: flowforge/control-plane
-          envFrom: [{ configMapRef: { name: flowforge } }]
+          image: pointsman/control-plane
+          envFrom: [{ configMapRef: { name: pointsman } }]
           env:
-            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: flowforge, key: DB_PASSWORD } } }
-            - { name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: flowforge, key: REDIS_PASSWORD } } }
-            - { name: JWT_SECRET, valueFrom: { secretKeyRef: { name: flowforge, key: JWT_SECRET } } }
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: pointsman, key: DB_PASSWORD } } }
+            - { name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: pointsman, key: REDIS_PASSWORD } } }
+            - { name: JWT_SECRET, valueFrom: { secretKeyRef: { name: pointsman, key: JWT_SECRET } } }
           ports: [{ name: http, containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           startupProbe: { httpGet: { path: /actuator/health/liveness, port: http }, periodSeconds: 3, failureThreshold: 60 }

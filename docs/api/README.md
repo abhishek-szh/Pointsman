@@ -95,9 +95,9 @@ JSON with a `schemaVersion`. Consumers ignore unknown fields, so adding one is c
 
 | Topic | Record | Key |
 |---|---|---|
-| `flowforge.jobs.high`, `.normal`, `.low`, `.retry` | [`JobMessage`](../../backend/common/src/main/java/io/flowforge/common/messaging/JobMessage.java) | job id |
-| `flowforge.jobs.completed`, `.failed` | [`JobEvent`](../../backend/common/src/main/java/io/flowforge/common/messaging/JobEvent.java) | job id |
-| `flowforge.worker.events` | [`WorkerEvent`](../../backend/common/src/main/java/io/flowforge/common/messaging/WorkerEvent.java) | worker id |
-| `flowforge.messages.dlt` | messages no consumer could process, unchanged | original |
+| `pointsman.jobs.high`, `.normal`, `.low`, `.retry` | [`JobMessage`](../../backend/common/src/main/java/io/pointsman/common/messaging/JobMessage.java) | job id |
+| `pointsman.jobs.completed`, `.failed` | [`JobEvent`](../../backend/common/src/main/java/io/pointsman/common/messaging/JobEvent.java) | job id |
+| `pointsman.worker.events` | [`WorkerEvent`](../../backend/common/src/main/java/io/pointsman/common/messaging/WorkerEvent.java) | worker id |
+| `pointsman.messages.dlt` | messages no consumer could process, unchanged | original |
 
 `.failed` carries every attempt that did not succeed, including those that will be retried; look at `status`. Dead-lettered *jobs* are rows with status `DEAD_LETTERED`, not messages.

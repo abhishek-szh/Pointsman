@@ -23,7 +23,7 @@ spec:
         - name: redis
           image: redis:7.4-alpine
           command: [sh, -c, 'exec redis-server --requirepass "$REDIS_PASSWORD" --maxmemory 128mb --maxmemory-policy volatile-ttl --save "" --dir /tmp']
-          env: [{ name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: flowforge, key: REDIS_PASSWORD } } }]
+          env: [{ name: REDIS_PASSWORD, valueFrom: { secretKeyRef: { name: pointsman, key: REDIS_PASSWORD } } }]
           ports: [{ containerPort: 6379 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           readinessProbe: { tcpSocket: { port: 6379 }, periodSeconds: 5 }

@@ -14,7 +14,7 @@
 
 Exactly-once execution is impossible as soon as a task touches the outside world: between "payment sent" and "result saved" there is always a moment to crash in. Kafka transactions do not change that; they cover Kafka, not the payment.
 
-FlowForge hands every attempt of a job the same idempotency key (the job id):
+Pointsman hands every attempt of a job the same idempotency key (the job id):
 
 - `ledger.record` inserts it as primary key together with the business row. A second attempt changes nothing.
 - `http.request` sends it as `Idempotency-Key`. The effect is once-only **if the receiving service honours that header**.

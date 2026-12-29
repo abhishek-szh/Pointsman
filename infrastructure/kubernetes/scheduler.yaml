@@ -9,7 +9,7 @@ spec:
   strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
   template:
     metadata:
-      labels: { app: scheduler, flowforge.io/tier: backend }
+      labels: { app: scheduler, pointsman.io/tier: backend }
       annotations: { prometheus.io/scrape: "true", prometheus.io/path: /actuator/prometheus, prometheus.io/port: "8080" }
     spec:
       automountServiceAccountToken: false
@@ -20,10 +20,10 @@ spec:
         - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: scheduler } } }
       containers:
         - name: scheduler
-          image: flowforge/scheduler-service
-          envFrom: [{ configMapRef: { name: flowforge } }]
+          image: pointsman/scheduler-service
+          envFrom: [{ configMapRef: { name: pointsman } }]
           env:
-            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: flowforge, key: DB_PASSWORD } } }
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: pointsman, key: DB_PASSWORD } } }
           ports: [{ name: http, containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           startupProbe: { httpGet: { path: /actuator/health/liveness, port: http }, periodSeconds: 3, failureThreshold: 60 }

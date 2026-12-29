@@ -2,7 +2,7 @@ spring:
   application:
     name: scheduler-service
   config:
-    import: classpath:flowforge-common.yml
+    import: classpath:pointsman-common.yml
   task:
     scheduling:
       pool:
@@ -12,7 +12,7 @@ spring:
 server:
   port: ${PORT:8081}
 
-flowforge:
+pointsman:
   scheduler:
     # Jobs handed to a worker beyond its free slots. Higher means more throughput, lower means stricter priorities.
     prefetch-factor: ${DISPATCH_PREFETCH_FACTOR:2.0}

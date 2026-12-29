@@ -61,7 +61,7 @@ jobs:
       - name: Images run as non-root
         run: |
           for image in control-plane scheduler-service worker-service web; do
-            user=$(docker image inspect -f '{{.Config.User}}' "flowforge/$image:1.0.0")
+            user=$(docker image inspect -f '{{.Config.User}}' "pointsman/$image:1.0.0")
             echo "$image runs as '$user'"
             case "$user" in ''|0|0:*|root*) exit 1 ;; esac
           done

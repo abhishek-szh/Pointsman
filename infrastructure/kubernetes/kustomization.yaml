@@ -1,6 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: flowforge
+namespace: pointsman
 resources:
   - namespace.yaml
   - config.yaml
@@ -15,7 +15,7 @@ resources:
   - autoscaling.yaml
   - network-policies.yaml
 images:
-  - { name: flowforge/control-plane, newTag: 1.0.0 }
-  - { name: flowforge/scheduler-service, newTag: 1.0.0 }
-  - { name: flowforge/worker-service, newTag: 1.0.0 }
-  - { name: flowforge/web, newTag: 1.0.0 }
+  - { name: pointsman/control-plane, newTag: 1.0.0 }
+  - { name: pointsman/scheduler-service, newTag: 1.0.0 }
+  - { name: pointsman/worker-service, newTag: 1.0.0 }
+  - { name: pointsman/web, newTag: 1.0.0 }

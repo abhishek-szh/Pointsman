@@ -1,4 +1,4 @@
--- FlowForge schema. PostgreSQL is the only source of truth for job state.
+-- Pointsman schema. PostgreSQL is the only source of truth for job state.
 
 -- ---------------------------------------------------------------- identity
 CREATE TABLE organizations (

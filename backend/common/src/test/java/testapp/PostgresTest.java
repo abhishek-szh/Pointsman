@@ -51,7 +51,7 @@ public abstract class PostgresTest {
                 INSERT INTO workers (id, name, status, task_types, max_concurrency, partitions)
                 VALUES (?, 'test-worker', 'ONLINE', ?, ?, CAST(? AS jsonb))""")
                 .params(id, taskTypes, slots, """
-                        {"flowforge.jobs.high": [0], "flowforge.jobs.normal": [1], "flowforge.jobs.low": [2], "flowforge.jobs.retry": [3]}""")
+                        {"pointsman.jobs.high": [0], "pointsman.jobs.normal": [1], "pointsman.jobs.low": [2], "pointsman.jobs.retry": [3]}""")
                 .update();
         return id;
     }

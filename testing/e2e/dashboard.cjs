@@ -116,7 +116,7 @@ async function main() {
   await shot('run-detail')
 
   // --- a realistic amount of work through the API, with the browser's own session
-  const token = await page.evaluate(() => navigator.locks.request('flowforge-refresh', async () => (await (await fetch('/api/v1/auth/refresh', { method: 'POST' })).json()).accessToken))
+  const token = await page.evaluate(() => navigator.locks.request('pointsman-refresh', async () => (await (await fetch('/api/v1/auth/refresh', { method: 'POST' })).json()).accessToken))
   const api = async (method, url, data) => {
     const r = await context.request.fetch(`${base}/api/v1${url}`, { method, data, headers: { Authorization: `Bearer ${token}` } })
     assert.ok(r.ok(), `${method} ${url}: ${r.status()} ${await r.text()}`)

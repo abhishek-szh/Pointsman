@@ -15,7 +15,7 @@ export function SignIn({ enter }: { enter: (session: Session) => void }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[3fr_2fr]">
       <div className="bg-ink flex flex-col justify-between gap-10 px-6 py-8 text-white sm:px-12 lg:py-12">
-        <p className="text-xl font-semibold [font-stretch:80%]">FlowForge</p>
+        <p className="text-xl font-semibold [font-stretch:80%]">Pointsman</p>
         <div>
           <p className="figure max-w-[16ch] text-4xl leading-[1.05] sm:text-6xl">Every job reaches the end of its line.</p>
           <svg aria-hidden viewBox="0 0 560 120" className="mt-10 w-full max-w-2xl" fill="none" strokeWidth="5" strokeLinejoin="round">

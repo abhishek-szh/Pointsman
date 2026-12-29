@@ -2,7 +2,7 @@ spring:
   application:
     name: worker-service
   config:
-    import: classpath:flowforge-common.yml
+    import: classpath:pointsman-common.yml
   lifecycle:
     # Must exceed the shutdown grace below; the container's stop timeout must exceed both.
     timeout-per-shutdown-phase: 35s
@@ -16,7 +16,7 @@ spring:
 server:
   port: ${PORT:8082}
 
-flowforge:
+pointsman:
   worker:
     name: ${WORKER_NAME:${HOSTNAME:worker}}
     concurrency: ${WORKER_CONCURRENCY:16}

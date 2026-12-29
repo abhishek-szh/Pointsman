@@ -20,9 +20,9 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 101, runAsGroup: 101, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: web
-          image: flowforge/web
+          image: pointsman/web
           # nginx ignores DNS search domains, so the name must be complete.
-          env: [{ name: API_UPSTREAM, value: "control-plane.flowforge.svc.cluster.local:8080" }]
+          env: [{ name: API_UPSTREAM, value: "control-plane.pointsman.svc.cluster.local:8080" }]
           ports: [{ name: http, containerPort: 8080 }]
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
           readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5 }
@@ -39,8 +39,8 @@ metadata:
     # Live updates are long-running responses.
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
 spec:
-  tls: [{ hosts: [flowforge.example.com], secretName: flowforge-tls }]
+  tls: [{ hosts: [pointsman.example.com], secretName: pointsman-tls }]
   rules:
-    - host: flowforge.example.com
+    - host: pointsman.example.com
       http:
         paths: [{ path: /, pathType: Prefix, backend: { service: { name: web, port: { number: 80 } } } }]

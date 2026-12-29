@@ -2,4 +2,4 @@ spring:
   application:
     name: common-test
   config:
-    import: classpath:flowforge-common.yml
+    import: classpath:pointsman-common.yml

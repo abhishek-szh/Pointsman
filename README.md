@@ -1,6 +1,6 @@
-# FlowForge
+# Pointsman
 
-FlowForge runs workflows and jobs on a fleet of workers. Jobs survive worker crashes, broker outages and duplicate messages, because every state change happens in PostgreSQL and everything else can be rebuilt from there.
+Pointsman runs workflows and jobs on a fleet of workers. Jobs survive worker crashes, broker outages and duplicate messages, because every state change happens in PostgreSQL and everything else can be rebuilt from there.
 
 ![Overview: jobs by state on a track diagram, success rate, latency and throughput](docs/screenshots/overview.png)
 
@@ -83,7 +83,7 @@ npm --prefix frontend ci && npm --prefix frontend test && npm --prefix frontend 
 
 `mvn test` runs only the unit tests and needs no Docker. For the dashboard with hot reload, start the stack and run `npm run dev` in `frontend`.
 
-To add a task type, implement [`TaskHandler`](backend/worker-service/src/main/java/io/flowforge/worker/TaskHandler.java) as a Spring bean in the worker. Workers announce it on their next start.
+To add a task type, implement [`TaskHandler`](backend/worker-service/src/main/java/io/pointsman/worker/TaskHandler.java) as a Spring bean in the worker. Workers announce it on their next start.
 
 ## Documentation
 
@@ -93,4 +93,4 @@ To add a task type, implement [`TaskHandler`](backend/worker-service/src/main/ja
 - [Benchmarks](docs/benchmarks/README.md), [test report](docs/test-report.md)
 - [Known limitations](docs/limitations.md), [release notes](CHANGELOG.md)
 
-FlowForge is a portfolio project. It has not run in production; [limitations](docs/limitations.md) lists what is missing for that.
+Pointsman is a portfolio project. It has not run in production; [limitations](docs/limitations.md) lists what is missing for that.

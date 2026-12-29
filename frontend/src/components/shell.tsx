@@ -28,7 +28,7 @@ export function Shell() {
       <a href="#main" className="bg-ink sr-only z-50 rounded-md px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <aside className="bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-4">
-          <span className="text-xl font-semibold [font-stretch:80%]">FlowForge</span>
+          <span className="text-xl font-semibold [font-stretch:80%]">Pointsman</span>
           <button type="button" className="rounded border border-white/40 px-3 py-1.5 lg:hidden" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>Menu</button>
         </div>
         <div id="navigation" className={`${open ? '' : 'hidden'} px-3 pb-5 lg:flex lg:flex-1 lg:flex-col`}>

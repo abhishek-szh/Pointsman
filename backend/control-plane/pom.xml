@@ -2,14 +2,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>io.flowforge</groupId>
-    <artifactId>flowforge</artifactId>
+    <groupId>io.pointsman</groupId>
+    <artifactId>pointsman</artifactId>
     <version>1.0.0</version>
   </parent>
   <artifactId>control-plane</artifactId>
 
   <dependencies>
-    <dependency><groupId>io.flowforge</groupId><artifactId>common</artifactId></dependency>
+    <dependency><groupId>io.pointsman</groupId><artifactId>common</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-oauth2-resource-server</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-data-jpa</artifactId></dependency>
@@ -22,7 +22,7 @@
     <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>kafka</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>io.flowforge</groupId><artifactId>common</artifactId><type>test-jar</type><scope>test</scope></dependency>
+    <dependency><groupId>io.pointsman</groupId><artifactId>common</artifactId><type>test-jar</type><scope>test</scope></dependency>
   </dependencies>
 
   <build>

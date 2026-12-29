@@ -9,7 +9,7 @@ docker compose logs --no-log-prefix | grep '"correlationId":"<id>"'
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | Jobs stay *Waiting* | No online worker offers the task type; queue or workflow paused; queue limit reached | Compare Workers and Queues with the job |
-| Jobs stay *Queued* | Kafka is down, or messages were lost | Check `flowforge_outbox_size`; they are dispatched again after `QUEUED_TIMEOUT` |
+| Jobs stay *Queued* | Kafka is down, or messages were lost | Check `pointsman_outbox_size`; they are dispatched again after `QUEUED_TIMEOUT` |
 | `LEASE_EXPIRED` | Worker crashed, was killed for memory, or lost the database for longer than its lease | Check the worker's exit reason |
 | `WORKER_SHUTDOWN` | The job outlived the shutdown grace during a deployment | Raise `WORKER_SHUTDOWN_GRACE` and the container's stop timeout |
 | A worker is online but gets nothing | More workers than partitions | Raise `KAFKA_PARTITIONS` on a fresh topic, or run fewer, larger workers |
@@ -22,5 +22,5 @@ docker compose logs --no-log-prefix | grep '"correlationId":"<id>"'
 Messages that could not be read end up here:
 
 ```bash
-docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic flowforge.messages.dlt --from-beginning --property print.headers=true
+docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic pointsman.messages.dlt --from-beginning --property print.headers=true
 ```

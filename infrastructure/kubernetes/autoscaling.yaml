@@ -9,7 +9,7 @@ spec:
   metrics: [{ type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } } }]
 ---
 # CPU is a fair signal for compute tasks but not for tasks that mostly wait. For those, scale on
-# flowforge_jobs{status="PENDING"} through a Prometheus adapter or KEDA.
+# pointsman_jobs{status="PENDING"} through a Prometheus adapter or KEDA.
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

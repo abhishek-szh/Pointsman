@@ -17,7 +17,7 @@ def sh(*args):
 
 
 def sql(statement):
-    out = sh("docker", "compose", "exec", "-T", "postgres", "psql", "-U", "flowforge", "-qAt", "-F", "|", "-v", "ON_ERROR_STOP=1", "-c", statement)
+    out = sh("docker", "compose", "exec", "-T", "postgres", "psql", "-U", "pointsman", "-qAt", "-F", "|", "-v", "ON_ERROR_STOP=1", "-c", statement)
     return [line.split("|") for line in out.splitlines()]
 
 

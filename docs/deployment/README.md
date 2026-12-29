@@ -30,7 +30,7 @@ Behind HTTPS set `COOKIE_SECURE=true`. To create a platform administrator, set `
    ```
 
    ```bash
-   kubectl -n flowforge rollout status deployment --timeout=5m
+   kubectl -n pointsman rollout status deployment --timeout=5m
    ```
 
 Autoscaling needs the metrics server; the network policies need a network plugin that enforces them. If your ingress controller terminates connections, all clients share its address. The login limit then counts per email address only; configure nginx's `real_ip` module with the controller's address range to restore the client address.

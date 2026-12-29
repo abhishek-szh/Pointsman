@@ -3,7 +3,7 @@ global:
   evaluation_interval: 15s
 rule_files: [/etc/prometheus/alerts.yml]
 scrape_configs:
-  - job_name: flowforge
+  - job_name: pointsman
     metrics_path: /actuator/prometheus
     # DNS returns every replica of a Compose service.
     dns_sd_configs:

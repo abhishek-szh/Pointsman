@@ -26,17 +26,17 @@ spec:
           image: postgres:17-alpine
           args: ["-c", "max_connections=300", "-c", "shared_buffers=512MB"]
           env:
-            - { name: POSTGRES_DB, value: flowforge }
-            - { name: POSTGRES_USER, value: flowforge }
-            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: flowforge, key: DB_PASSWORD } } }
+            - { name: POSTGRES_DB, value: pointsman }
+            - { name: POSTGRES_USER, value: pointsman }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: pointsman, key: DB_PASSWORD } } }
             - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
           ports: [{ containerPort: 5432 }]
           securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
           readinessProbe:
-            exec: { command: [pg_isready, -U, flowforge, -d, flowforge] }
+            exec: { command: [pg_isready, -U, pointsman, -d, pointsman] }
             periodSeconds: 5
           livenessProbe:
-            exec: { command: [pg_isready, -U, flowforge, -d, flowforge] }
+            exec: { command: [pg_isready, -U, pointsman, -d, pointsman] }
             initialDelaySeconds: 30
             failureThreshold: 6
           resources:

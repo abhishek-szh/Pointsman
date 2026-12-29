@@ -57,7 +57,7 @@ export function adoptSession(session: Session): User {
  */
 export function refresh(): Promise<Session> {
   const stale = accessToken
-  return navigator.locks.request('flowforge-refresh', async () => {
+  return navigator.locks.request('pointsman-refresh', async () => {
     if (accessToken && accessToken !== stale) return { accessToken } as Session // another request has just done it
     const session = await parse<Session>(await send('POST', '/auth/refresh'))
     accessToken = session.accessToken

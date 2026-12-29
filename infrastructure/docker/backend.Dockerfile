@@ -20,7 +20,7 @@ RUN for m in control-plane scheduler-service worker-service; do \
 
 FROM eclipse-temurin:21-jre-alpine
 ARG MODULE
-RUN addgroup -S -g 10001 flowforge && adduser -S -u 10001 -G flowforge flowforge
+RUN addgroup -S -g 10001 pointsman && adduser -S -u 10001 -G pointsman pointsman
 WORKDIR /app
 COPY --from=build /out/${MODULE}/dependencies/ ./
 COPY --from=build /out/${MODULE}/spring-boot-loader/ ./

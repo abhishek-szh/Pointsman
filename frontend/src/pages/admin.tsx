@@ -120,7 +120,7 @@ export function Audit() {
         <>
           <Table caption="Audit log" rows={entries.items} rowKey={(e) => e.id} empty={<Empty title="Nothing recorded" />} columns={[
             { header: 'Time', cell: (e) => <span className="whitespace-nowrap tabular-nums">{formatDate(e.createdAt)}</span> },
-            { header: 'Who', cell: (e) => <span className="[overflow-wrap:anywhere]">{e.userEmail ?? 'FlowForge'}</span> },
+            { header: 'Who', cell: (e) => <span className="[overflow-wrap:anywhere]">{e.userEmail ?? 'Pointsman'}</span> },
             { header: 'What', cell: (e) => humanize(e.action) },
             { header: 'Which', cell: (e) => <AuditTarget entry={e} /> },
             { header: 'Details', cell: (e) => <span className="text-sm break-words">{Object.entries(e.details).map(([k, v]) => `${k}: ${String(v)}`).join(', ')}</span> },
