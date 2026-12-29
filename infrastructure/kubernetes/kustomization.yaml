@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flowforge
+resources:
+  - namespace.yaml
+  - config.yaml
+  - secret.yaml # copy of secret.example.yaml with real values, ignored by git
+  - postgres.yaml
+  - redis.yaml
+  - kafka.yaml
+  - control-plane.yaml
+  - scheduler.yaml
+  - worker.yaml
+  - web.yaml
+  - autoscaling.yaml
+  - network-policies.yaml
+images:
+  - { name: flowforge/control-plane, newTag: 1.0.0 }
+  - { name: flowforge/scheduler-service, newTag: 1.0.0 }
+  - { name: flowforge/worker-service, newTag: 1.0.0 }
+  - { name: flowforge/web, newTag: 1.0.0 }

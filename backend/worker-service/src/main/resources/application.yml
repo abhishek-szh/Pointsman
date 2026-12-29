@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: worker-service
+  config:
+    import: classpath:flowforge-common.yml
+  lifecycle:
+    # Must exceed the shutdown grace below; the container's stop timeout must exceed both.
+    timeout-per-shutdown-phase: 35s
+  kafka:
+    listener:
+      # Offsets are committed after the claims of a batch. A crash in between redelivers messages whose claims then fail.
+      ack-mode: batch
+    consumer:
+      max-poll-records: 50
+
+server:
+  port: ${PORT:8082}
+
+flowforge:
+  worker:
+    name: ${WORKER_NAME:${HOSTNAME:worker}}
+    concurrency: ${WORKER_CONCURRENCY:16}
+    # Comma separated task types to offer; empty offers all built-in ones.
+    task-types: ${WORKER_TASK_TYPES:}
+    heartbeat: ${WORKER_HEARTBEAT:5s}
+    # Several heartbeats must fit in, so that one slow renewal does not cost the lease.
+    lease: ${WORKER_LEASE:30s}
+    # How long a received job may wait for a free slot before it is handed back.
+    slot-wait: ${WORKER_SLOT_WAIT:2s}
+    # Extra time after a task's own timeout before the platform gives up on the attempt.
+    timeout-grace: ${WORKER_TIMEOUT_GRACE:15s}
+    shutdown-grace: ${WORKER_SHUTDOWN_GRACE:25s}
+    http-allow-private-addresses: ${HTTP_TASK_ALLOW_PRIVATE:false}

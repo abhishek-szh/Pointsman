@@ -1,0 +1,17 @@
+package io.flowforge.scheduler;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+/** Every instance is active; they coordinate through row locks (docs/adr/0005). */
+@SpringBootApplication(scanBasePackages = "io.flowforge")
+@ConfigurationPropertiesScan
+@EnableScheduling
+public class SchedulerApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(SchedulerApplication.class, args);
+    }
+}

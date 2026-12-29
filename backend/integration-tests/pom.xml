@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.flowforge</groupId>
+    <artifactId>flowforge</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>integration-tests</artifactId>
+
+  <dependencies>
+    <dependency><groupId>io.flowforge</groupId><artifactId>common</artifactId><scope>test</scope></dependency>
+    <!-- Started as real processes from their jars; declared for reactor ordering. -->
+    <dependency><groupId>io.flowforge</groupId><artifactId>control-plane</artifactId><version>${project.version}</version><scope>test</scope><exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
+    <!-- Started as real processes from their jars; declared for reactor ordering. -->
+    <dependency><groupId>io.flowforge</groupId><artifactId>scheduler-service</artifactId><version>${project.version}</version><scope>test</scope><exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
+    <!-- Started as real processes from their jars; declared for reactor ordering. -->
+    <dependency><groupId>io.flowforge</groupId><artifactId>worker-service</artifactId><version>${project.version}</version><scope>test</scope><exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-testcontainers</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.testcontainers</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.testcontainers</groupId><artifactId>postgresql</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.testcontainers</groupId><artifactId>kafka</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.awaitility</groupId><artifactId>awaitility</artifactId><scope>test</scope></dependency>
+  </dependencies>
+</project>

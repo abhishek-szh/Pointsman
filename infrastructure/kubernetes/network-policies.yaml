@@ -1,0 +1,23 @@
+# Data stores accept connections from the backend only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: data-stores
+spec:
+  podSelector: { matchExpressions: [{ key: app, operator: In, values: [postgres, redis, kafka] }] }
+  policyTypes: [Ingress]
+  ingress: [{ from: [{ podSelector: { matchLabels: { flowforge.io/tier: backend } } }] }]
+---
+# Workers call URLs chosen by tenants. They reach the platform and the internet, but no other internal address.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: worker-egress
+spec:
+  podSelector: { matchLabels: { app: worker } }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ podSelector: { matchExpressions: [{ key: app, operator: In, values: [postgres, kafka] }] } }]
+    - to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }]
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+    - to: [{ ipBlock: { cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10] } }]

@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: scheduler-service
+  config:
+    import: classpath:flowforge-common.yml
+  task:
+    scheduling:
+      pool:
+        size: 8
+      thread-name-prefix: scheduler-
+
+server:
+  port: ${PORT:8081}
+
+flowforge:
+  scheduler:
+    # Jobs handed to a worker beyond its free slots. Higher means more throughput, lower means stricter priorities.
+    prefetch-factor: ${DISPATCH_PREFETCH_FACTOR:2.0}
+    # A worker without heartbeat for this long counts as lost.
+    worker-timeout: ${WORKER_TIMEOUT:20s}
+    # A job not claimed within this time after dispatch is dispatched again.
+    queued-timeout: ${QUEUED_TIMEOUT:60s}
+    # A run without progress for this long is recomputed in case an event was lost.
+    reconcile-after: ${RECONCILE_AFTER:15s}
+    recovery-interval: ${RECOVERY_INTERVAL:2s}

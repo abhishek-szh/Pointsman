@@ -1,0 +1,50 @@
+# Single instance for evaluation. Use an operator or a managed database with failover and backups in production.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  clusterIP: None
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 70, fsGroup: 70, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          args: ["-c", "max_connections=300", "-c", "shared_buffers=512MB"]
+          env:
+            - { name: POSTGRES_DB, value: flowforge }
+            - { name: POSTGRES_USER, value: flowforge }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: flowforge, key: DB_PASSWORD } } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          readinessProbe:
+            exec: { command: [pg_isready, -U, flowforge, -d, flowforge] }
+            periodSeconds: 5
+          livenessProbe:
+            exec: { command: [pg_isready, -U, flowforge, -d, flowforge] }
+            initialDelaySeconds: 30
+            failureThreshold: 6
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 2Gi }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 20Gi } }

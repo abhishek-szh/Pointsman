@@ -1,0 +1,30 @@
+groups:
+  - name: flowforge
+    rules:
+      - alert: NoWorkersOnline
+        expr: max(flowforge_workers_online) == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: No worker is online; jobs only accumulate. }
+      - alert: OutboxNotDraining
+        expr: max(flowforge_outbox_size) > 1000
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: Messages pile up in the outbox. Check Kafka and the scheduler logs. }
+      - alert: JobsWaitTooLong
+        expr: max(flowforge_jobs_oldest_waiting_seconds) > 600
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: 'A due job has waited over ten minutes. Causes: too few workers, a paused queue or a task type nobody offers.' }
+      - alert: DeadLettersGrowing
+        expr: delta(max(flowforge_jobs{status="DEAD_LETTERED"})[15m:1m]) > 10
+        labels: { severity: warning }
+        annotations: { summary: More than ten jobs were dead-lettered within 15 minutes. }
+      - alert: ExecutionsRecovered
+        expr: sum(increase(flowforge_recovery_executions_total{reason="LEASE_EXPIRED"}[10m])) > 0
+        labels: { severity: warning }
+        annotations: { summary: A worker disappeared while running jobs. }
+      - alert: RateLimiterUnavailable
+        expr: sum(increase(flowforge_ratelimit_unavailable_total[5m])) > 0
+        labels: { severity: warning }
+        annotations: { summary: Redis is unreachable; API rate limits are not enforced. }

@@ -1,0 +1,152 @@
+name: flowforge
+
+x-backend: &backend
+  restart: unless-stopped
+  environment: &backend-env
+    DB_URL: jdbc:postgresql://postgres:5432/flowforge
+    DB_USER: flowforge
+    DB_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/init-env.sh}
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    TRACING_ENABLED: ${TRACING_ENABLED:-false}
+    OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+    JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+  depends_on: &backend-deps
+    postgres: { condition: service_healthy }
+    kafka: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flowforge
+      POSTGRES_USER: flowforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/init-env.sh}
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=256MB", "-c", "shared_preload_libraries=pg_stat_statements"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowforge -d flowforge"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    # Only caches, counters and revocation hints live here, so nothing is persisted.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory 128mb --maxmemory-policy volatile-ttl --save ''"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run scripts/init-env.sh}
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.1
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,HOST://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 1000
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xmx512m
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    ports: ["127.0.0.1:29092:29092"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 15s
+      retries: 20
+
+  control-plane:
+    <<: *backend
+    image: flowforge/control-plane:${TAG:-1.0.0}
+    build: &build
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      args: { MODULE: control-plane }
+    environment:
+      <<: *backend-env
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?run scripts/init-env.sh}
+      JWT_SECRET: ${JWT_SECRET:?run scripts/init-env.sh}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-600}
+    depends_on:
+      <<: *backend-deps
+      redis: { condition: service_healthy }
+
+  scheduler:
+    <<: *backend
+    image: flowforge/scheduler-service:${TAG:-1.0.0}
+    build:
+      <<: *build
+      args: { MODULE: scheduler-service }
+    deploy: { replicas: "${SCHEDULER_REPLICAS:-2}" }
+
+  worker:
+    <<: *backend
+    image: flowforge/worker-service:${TAG:-1.0.0}
+    build:
+      <<: *build
+      args: { MODULE: worker-service }
+    environment:
+      <<: *backend-env
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-16}
+    stop_grace_period: 40s
+    deploy: { replicas: "${WORKER_REPLICAS:-2}" }
+
+  # Edge: serves the dashboard and proxies /api to the control plane.
+  web:
+    image: flowforge/web:${TAG:-1.0.0}
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+    environment:
+      API_UPSTREAM: control-plane:8080
+    ports: ["${HTTP_PORT:-8080}:8080"]
+    depends_on:
+      control-plane: { condition: service_healthy }
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infrastructure/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3000:3000"]
+
+  jaeger:
+    profiles: [observability]
+    image: jaegertracing/all-in-one:1.64.0
+    ports: ["127.0.0.1:16686:16686"]
+
+volumes:
+  postgres-data:
+  kafka-data:
